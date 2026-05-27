@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade 9 Vocab Revision Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for Friendly & Clean Look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+    }
+    .title-font {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Simple scale animation on transitions */
+    .fade-enter {
+      animation: scaleUp 0.3s ease-out forwards;
+    }
+    @keyframes scaleUp {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-tr from-indigo-50 via-purple-50 to-pink-50 min-h-screen text-slate-800 flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-purple-100 sticky top-0 z-50 transition-all shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <div class="bg-purple-600 text-white p-2 rounded-xl shadow-md shadow-purple-200">
+          <i data-lucide="book-open" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="title-font text-xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">F.3 Vocabulary Mastery</h1>
+          <p class="text-xs text-slate-500 font-semibold tracking-wide">TERM 2 FINAL EXAM REVISION</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-sm bg-purple-100 text-purple-700 px-3 py-1.5 rounded-full font-bold hidden sm:inline-block">HK Grade 9 ESL</span>
+        <button id="reset-session-btn" class="text-slate-400 hover:text-red-500 transition-colors p-1.5 rounded-lg hover:bg-slate-100" title="Reset Game History">
+          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-grow flex flex-col justify-center">
+    
+    <!-- LOBBY SCREEN -->
+    <section id="lobby-screen" class="fade-enter bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-purple-100 max-w-2xl mx-auto w-full text-center space-y-6">
+      <div class="w-24 h-24 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+        <i data-lucide="graduation-cap" class="w-12 h-12"></i>
+      </div>
+      <div>
+        <h2 class="title-font text-3xl font-extrabold text-slate-800">Ready for the Exam?</h2>
+        <p class="text-slate-500 mt-2 text-md">
+          Practice your Term 2 vocabulary. 10 random sentences per round. Write the target word in its correct grammatical form!
+        </p>
+      </div>
+
+      <!-- Quick Tips Box -->
+      <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 text-left text-sm text-amber-900 space-y-2">
+        <p class="font-bold flex items-center gap-1.5 text-amber-800">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Exam Scoring Rules:
+        </p>
+        <ul class="list-disc pl-5 space-y-1 text-slate-600 text-xs">
+          <li><strong>Correct Form on 1st Attempt:</strong> <span class="text-emerald-600 font-bold">+10 points</span></li>
+          <li><strong>Right Word, but incorrect form?</strong> We'll alert you! Try again for <span class="text-blue-600 font-bold">+5 points</span>!</li>
+          <li><strong>Wrong Word or wrong spelling:</strong> <span class="text-rose-600 font-bold">0 points</span> (Answer revealed).</li>
+        </ul>
+      </div>
+
+      <button id="start-game-btn" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-lg py-4 px-6 rounded-2xl shadow-lg shadow-purple-200 hover:shadow-xl hover:shadow-purple-300 transition-all hover:-translate-y-0.5 active:translate-y-0">
+        Start Revision Challenge!
+      </button>
+
+      <div class="pt-4 border-t border-slate-100 flex justify-between items-center text-xs text-slate-400">
+        <span>60 Target Words Loaded</span>
+        <span>Includes word form transformations!</span>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="game-screen" class="fade-enter hidden bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-purple-100 w-full space-y-6">
+      <!-- Top indicators -->
+      <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Progress</span>
+          <div class="flex items-center gap-1">
+            <span id="current-round-num" class="text-lg font-bold text-purple-600">1</span>
+            <span class="text-slate-300 text-xs">/ 10</span>
+          </div>
+        </div>
+
+        <!-- Progress Dots for Quick Check -->
+        <div class="hidden sm:flex gap-1.5" id="progress-dots-container"></div>
+
+        <div class="text-right">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Score</span>
+          <div id="game-score" class="text-lg font-extrabold text-indigo-600">0</div>
+        </div>
+      </div>
+
+      <!-- Question sentence panel -->
+      <div class="space-y-4">
+        <span class="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-md">
+          <i data-lucide="tag" class="w-3.5 h-3.5"></i> Fill in the Blank
+        </span>
+        
+        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-6 sm:p-8">
+          <!-- The sentence structure -->
+          <p id="sentence-container" class="text-lg sm:text-xl leading-relaxed text-slate-700 font-medium">
+            <!-- Populated dynamically -->
+          </p>
+        </div>
+      </div>
+
+      <!-- Answer Input Panel -->
+      <div class="space-y-3">
+        <label for="student-answer-input" class="block text-sm font-bold text-slate-500">Your Answer:</label>
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <span id="prefix-hint" class="text-purple-500 font-black text-xl select-none">a</span>
+          </div>
+          <input 
+            type="text" 
+            id="student-answer-input" 
+            placeholder="Type your word here..." 
+            class="w-full pl-10 pr-4 py-4 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none text-lg font-bold text-slate-700 tracking-wide transition-all uppercase"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+          >
+        </div>
+        <p class="text-xs text-slate-400">Press <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded font-semibold text-slate-500">Enter</kbd> or click submit.</p>
+      </div>
+
+      <!-- Action Panel & Feedback Status -->
+      <div class="space-y-4 pt-2">
+        <!-- Message Alert Toast -->
+        <div id="feedback-alert" class="hidden rounded-xl p-4 flex items-start gap-3 transition-all">
+          <div id="feedback-icon-bg" class="p-2 rounded-lg text-white shrink-0">
+            <!-- Dynamic Lucide Icon -->
+          </div>
+          <div>
+            <h4 id="feedback-title" class="font-extrabold text-md">Almost Correct</h4>
+            <p id="feedback-desc" class="text-sm mt-0.5 opacity-90"></p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="submit-answer-btn" class="flex-grow bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-6 rounded-2xl shadow-md transition-colors flex items-center justify-center gap-2">
+            <span>Submit Answer</span>
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+          </button>
+          
+          <button id="next-round-btn" class="hidden flex-grow bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 px-6 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2">
+            <span>Next Sentence</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SUMMARY SCREEN -->
+    <section id="result-screen" class="fade-enter hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-purple-100 max-w-2xl mx-auto w-full text-center space-y-6">
+      <div id="result-badge-container" class="relative inline-block">
+        <!-- Award Badge SVG / Circle -->
+        <div class="w-28 h-28 bg-gradient-to-tr from-amber-400 to-yellow-300 text-white rounded-full flex items-center justify-center mx-auto shadow-lg">
+          <i data-lucide="award" class="w-16 h-16 animate-bounce"></i>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="title-font text-3xl font-extrabold text-slate-800">Revision Complete!</h2>
+        <p class="text-slate-500 mt-1">Excellent training! Let's see how well you know the Term 2 lists.</p>
+      </div>
+
+      <!-- Score Display -->
+      <div class="bg-gradient-to-b from-slate-50 to-purple-50/30 rounded-2xl p-6 border border-purple-100 max-w-md mx-auto">
+        <span class="text-xs text-slate-400 uppercase tracking-widest font-black">Your revision score</span>
+        <div class="text-6xl font-black text-purple-600 mt-1 title-font">
+          <span id="final-score-val">85</span><span class="text-2xl text-slate-400 font-bold">/100</span>
+        </div>
+        
+        <!-- Feedback appraisal tag -->
+        <div id="score-evaluation" class="mt-3 text-sm font-extrabold text-slate-600">
+          Sensational! Ready to tackle the final exam paper!
+        </div>
+      </div>
+
+      <!-- Score Breakdowns list -->
+      <div class="text-left max-w-md mx-auto space-y-2">
+        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Quick Stats</h3>
+        <div class="grid grid-cols-2 gap-2 text-sm text-slate-600">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex justify-between items-center">
+            <span>Perfect Form:</span>
+            <span id="stats-perfect" class="font-bold text-emerald-600">0</span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex justify-between items-center">
+            <span>Form Fixed:</span>
+            <span id="stats-second-try" class="font-bold text-indigo-600">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+        <button id="retry-game-btn" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3.5 px-6 rounded-2xl transition-all shadow-md">
+          Practice Again!
+        </button>
+        <button id="share-link-btn" class="flex-1 bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold py-3.5 px-6 rounded-2xl hover:bg-emerald-100 transition-all flex items-center justify-center gap-1.5">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>Share Revision Link</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-50 border-t border-slate-200/60 py-4 text-center text-xs text-slate-400">
+    <div class="max-w-4xl mx-auto px-4 space-y-1.5">
+      <p>&copy; F.3 English Revision Suite • Designed for Hong Kong Secondary ESL Scholars</p>
+      <p class="text-slate-500 font-bold text-sm tracking-wide">Created by Mr Edgar Cheung</p>
+      <p class="text-[10px]">Covers Nouns, Verbs, Adjectives, Adverbs, and Idiomatic Phrases</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification System (Standard Native Custom Alerts Instead of alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+    <span id="toast-msg">Copied!</span>
+  </div>
+
+  <script>
+    // --- 60 WORD VOCAB DATASETS DERIVED FROM THE UPLOADED DOCUMENT ---
+    // Sentences have been upgraded to match typical contextual exercises for Grade 9 students
+    const vocabData = [
+      {
+        id: 1,
+        root: "abandon",
+        word: "abandon",
+        stem: "abandon",
+        sentence: "When the severe storm began flooding the lower deck, the captain gave the urgent order to <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>a_________</span> ship.",
+        answer: "abandon",
+        alternatives: ["abandoned", "abandonment"],
+        hint: "a"
+      },
+      {
+        id: 2,
+        root: "accompany",
+        word: "accompanied",
+        stem: "accompany",
+        sentence: "The new Form 3 English literature textbooks are <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>a_________</span> by digital CDs containing listening tracks.",
+        answer: "accompanied",
+        alternatives: ["accompany", "accompanies", "accompaniment"],
+        hint: "a"
+      },
+      {
+        id: 3,
+        root: "adequate",
+        word: "adequate",
+        stem: "adequate",
+        sentence: "Although $1,000 is not a very high budget, it is <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>a_________</span> for our school hiking club's catering needs.",
+        answer: "adequate",
+        alternatives: ["adequacy", "adequately"],
+        hint: "a"
+      },
+      {
+        id: 4,
+        root: "allergy",
+        word: "allergic",
+        stem: "allergy",
+        sentence: "Because Chris is <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>a_________</span> to dairy products, we must make sure there is no butter in his food.",
+        answer: "allergic",
+        alternatives: ["allergy", "allergies"],
+        hint: "a"
+      },
+      {
+        id: 5,
+        root: "appeal",
+        word: "appealing",
+        sentence: "The colorful food illustrations made the healthy diet menu look highly <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>a_________</span> to the younger children.",
+        answer: "appealing",
+        stem: "appeal",
+        alternatives: ["appeal", "appealed", "appealingly"],
+        hint: "a"
+      },
+      {
+        id: 6,
+        root: "authentic",
+        word: "authenticity",
+        sentence: "Historians visited the museum to confirm the <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>a_________</span> of the ancient scrolls discovered in the temple ruins.",
+        answer: "authenticity",
+        stem: "authentic",
+        alternatives: ["authentic", "authentically"],
+        hint: "a"
+      },
+      {
+        id: 7,
+        root: "authorities",
+        word: "authority",
+        sentence: "School <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>a_________</span> remind all students to scan their student cards when entering the campus.",
+        answer: "authority",
+        stem: "authorities",
+        alternatives: ["authorities", "authorize", "authorized"],
+        hint: "a"
+      },
+      {
+        id: 8,
+        root: "benefit",
+        word: "beneficial",
+        sentence: "Participating in physical sports has proven <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>b_________</span> effects on students' overall mental well-being.",
+        answer: "beneficial",
+        stem: "benefit",
+        alternatives: ["benefit", "benefits", "beneficiary", "beneficially"],
+        hint: "b"
+      },
+      {
+        id: 9,
+        root: "biologist",
+        word: "biologists",
+        sentence: "In laboratory experiments, molecular <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>b_________</span> study how bacteria grow inside test tubes.",
+        answer: "biologists",
+        stem: "biologist",
+        alternatives: ["biologist", "biological"],
+        hint: "b"
+      },
+      {
+        id: 10,
+        root: "booming",
+        word: "booming",
+        sentence: "With the rise of eco-tourism, the outdoor camping accessory market is currently <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>b_________</span> across Hong Kong.",
+        answer: "booming",
+        stem: "boom",
+        alternatives: ["boom", "booms"],
+        hint: "b"
+      },
+      {
+        id: 11,
+        root: "boycott",
+        word: "boycott",
+        sentence: "Concerned citizens organized a campaign to <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>b_________</span> single-use plastics to protect marine life.",
+        answer: "boycott",
+        stem: "boycott",
+        alternatives: ["boycotted", "boycotts"],
+        hint: "b"
+      },
+      {
+        id: 12,
+        root: "challenge",
+        word: "challenging",
+        sentence: "Completing a marathon is definitely a <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>c_________</span> task, but crossing the finish line is unforgettable.",
+        answer: "challenging",
+        stem: "challenge",
+        alternatives: ["challenge", "challenges", "challenged"],
+        hint: "c"
+      },
+      {
+        id: 13,
+        root: "companion",
+        word: "companion",
+        sentence: "Our family pet dog has been my grandfather's constant <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>c_________</span> ever since he retired from work.",
+        answer: "companion",
+        stem: "companion",
+        alternatives: ["companions", "companionable"],
+        hint: "c"
+      },
+      {
+        id: 14,
+        root: "connoisseur",
+        word: "connoisseurs",
+        sentence: "Specialty food shops target gourmet chocolate <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>c_________</span> who enjoy fine artisanal desserts.",
+        answer: "connoisseurs",
+        stem: "connoisseur",
+        alternatives: ["connoisseur"],
+        hint: "c"
+      },
+      {
+        id: 15,
+        root: "conventional",
+        word: "conventionally",
+        sentence: "Although she is not <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>c_________</span> athletic, she showed incredible performance during the sports day.",
+        answer: "conventionally",
+        stem: "conventional",
+        alternatives: ["conventional", "convention", "conventions"],
+        hint: "c"
+      },
+      {
+        id: 16,
+        root: "counteract",
+        word: "counteracts",
+        sentence: "Drinking adequate fresh water <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>c_________</span> the dehydrating effects of spending hours under the sun.",
+        answer: "counteracts",
+        stem: "counteract",
+        alternatives: ["counteract", "counteracted", "counteraction"],
+        hint: "c"
+      },
+      {
+        id: 17,
+        root: "courtesy",
+        word: "courtesy",
+        sentence: "As a polite <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>c_________</span> to classmates, please lower your headphone volume inside the library.",
+        answer: "courtesy",
+        stem: "courtesy",
+        alternatives: ["courteous"],
+        hint: "c"
+      },
+      {
+        id: 18,
+        root: "craving for",
+        word: "craving",
+        sentence: "After a long and difficult exam paper, many students feel a strong <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>c_________</span> for sweet snacks.",
+        answer: "craving",
+        stem: "crave",
+        alternatives: ["crave", "craved", "crave for", "craving for"],
+        hint: "c"
+      },
+      {
+        id: 19,
+        root: "cruise ship",
+        word: "cruise ships",
+        sentence: "Massive ocean-going <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>c_________</span> carrying thousands of tourists dock at Kai Tak Terminal.",
+        answer: "cruise ships",
+        stem: "cruise ship",
+        alternatives: ["cruise ship"],
+        hint: "c"
+      },
+      {
+        id: 20,
+        root: "decline",
+        word: "declining",
+        sentence: "Due to the popularity of fast food, healthy traditional family cooking is unfortunately on a <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>d_________</span> trend.",
+        answer: "declining",
+        stem: "decline",
+        alternatives: ["decline", "declines", "declined"],
+        hint: "d"
+      },
+      {
+        id: 21,
+        root: "destination",
+        word: "destination",
+        sentence: "After a grueling five-hour hike across Lantau Peak, we finally arrived at our final <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>d_________</span>.",
+        answer: "destination",
+        stem: "destination",
+        alternatives: ["destined", "destinations"],
+        hint: "d"
+      },
+      {
+        id: 22,
+        root: "downside",
+        word: "downside",
+        sentence: "Living near a popular shopping mall is convenient, but the main <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>d_________</span> is the excessive noise.",
+        answer: "downside",
+        stem: "downside",
+        alternatives: ["downsides"],
+        hint: "d"
+      },
+      {
+        id: 23,
+        root: "dramatic",
+        word: "dramatically",
+        sentence: "Your daily energy levels will improve <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>d_________</span> once you adopt a regular sleep schedule.",
+        answer: "dramatically",
+        stem: "dramatic",
+        alternatives: ["dramatic", "drama", "dramatize"],
+        hint: "d"
+      },
+      {
+        id: 24,
+        root: "ecotourism",
+        word: "ecotourism",
+        sentence: "To preserve Lantau's natural biodiversity, environmentally sustainable <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>e_________</span> is strongly promoted.",
+        answer: "ecotourism",
+        stem: "ecotourism",
+        alternatives: ["ecotourist"],
+        hint: "e"
+      },
+      {
+        id: 25,
+        root: "expedition",
+        word: "expedition",
+        sentence: "The geography department is planning an educational <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>e_________</span> to study volcanic rock formations.",
+        answer: "expedition",
+        stem: "expedition",
+        alternatives: ["expedite", "expeditious", "expeditions"],
+        hint: "e"
+      },
+      {
+        id: 26,
+        root: "fatigue",
+        word: "fatigue",
+        sentence: "Studying past midnight without breaks leads to severe mental <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>f_________</span> during daytime school lessons.",
+        answer: "fatigue",
+        stem: "fatigue",
+        alternatives: ["fatigued", "fatiguing"],
+        hint: "f"
+      },
+      {
+        id: 27,
+        root: "fall apart",
+        word: "falling apart",
+        sentence: "After years of heavy usage on school hikes, my trusty old leather boots are finally <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>f_________</span>.",
+        answer: "falling apart",
+        stem: "fall apart",
+        alternatives: ["fall apart", "falls apart", "fell apart"],
+        hint: "f"
+      },
+      {
+        id: 28,
+        root: "flock",
+        word: "flocked",
+        sentence: "On winter weekends, hundreds of local birdwatchers <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>f_________</span> to the wetlands to observe migrating species.",
+        answer: "flocked",
+        stem: "flock",
+        alternatives: ["flock", "flocks", "flocking"],
+        hint: "f"
+      },
+      {
+        id: 29,
+        root: "impact",
+        word: "impactful",
+        sentence: "The guest speaker delivered an highly <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>i_________</span> presentation that inspired our class to consume less sugar.",
+        answer: "impactful",
+        stem: "impact",
+        alternatives: ["impact", "impacts", "impacted"],
+        hint: "i"
+      },
+      {
+        id: 30,
+        root: "infectious",
+        word: "infectious",
+        sentence: "Flu viruses are highly <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>i_________</span>, which is why washing hands regularly is critical.",
+        answer: "infectious",
+        stem: "infection",
+        alternatives: ["infected", "infection", "infectious"],
+        hint: "i"
+      },
+      {
+        id: 31,
+        root: "injury",
+        word: "injuries",
+        sentence: "To prevent muscular <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>i_________</span> during physical education classes, always do warm-up stretches.",
+        answer: "injuries",
+        stem: "injury",
+        alternatives: ["injury", "injure", "injured"],
+        hint: "i"
+      },
+      {
+        id: 32,
+        root: "install",
+        word: "install",
+        sentence: "The school IT department plans to <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>i_________</span> smart air filters in every classroom next month.",
+        answer: "install",
+        stem: "install",
+        alternatives: ["installation", "installed", "installing", "installment"],
+        hint: "i"
+      },
+      {
+        id: 33,
+        root: "intention",
+        word: "intention",
+        sentence: "It was clearly my <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>i_________</span> to complete the assignment early, but my computer crashed.",
+        answer: "intention",
+        stem: "intention",
+        alternatives: ["intend", "intended", "intentional"],
+        hint: "i"
+      },
+      {
+        id: 34,
+        root: "manufacturer",
+        word: "manufactured",
+        sentence: "These smart fitness bands were engineered locally and <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>m_________</span> inside an eco-friendly science park.",
+        answer: "manufactured",
+        stem: "manufacturer",
+        alternatives: ["manufacture", "manufacturer", "manufacturers"],
+        hint: "m"
+      },
+      {
+        id: 35,
+        root: "manuscript",
+        word: "manuscripts",
+        sentence: "Ancient handwritten <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>m_________</span> are kept in humidity-controlled cases at the central library.",
+        answer: "manuscripts",
+        stem: "manuscript",
+        alternatives: ["manuscript"],
+        hint: "m"
+      },
+      {
+        id: 36,
+        root: "melancholy",
+        word: "melancholy",
+        sentence: "Rainy Sunday afternoons always evoke a sweet sense of quiet <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>m_________</span> inside me.",
+        answer: "melancholy",
+        stem: "melancholy",
+        alternatives: [],
+        hint: "m"
+      },
+      {
+        id: 37,
+        root: "millennium",
+        word: "millennium",
+        sentence: "Humanity celebrated the arrival of a brand new <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>m_________</span> when the calendar hit the year 2000.",
+        answer: "millennium",
+        stem: "millennium",
+        alternatives: ["millennial", "millennia"],
+        hint: "m"
+      },
+      {
+        id: 38,
+        root: "obesity",
+        word: "obesity",
+        sentence: "Lack of outdoor activity and an increase in desk time are leading causes of childhood <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>o_________</span> worldwide.",
+        answer: "obesity",
+        stem: "obesity",
+        alternatives: ["obese"],
+        hint: "o"
+      },
+      {
+        id: 39,
+        root: "overeating",
+        word: "overeating",
+        sentence: "Constant snacking while watching TV often triggers mindless <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>o_________</span>, which leads to weight gain.",
+        answer: "overeating",
+        stem: "overeat",
+        alternatives: ["overeat", "overeating"],
+        hint: "o"
+      },
+      {
+        id: 40,
+        root: "override",
+        word: "override",
+        sentence: "Should technological developments blindly <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>o_________</span> the traditional values of our community?",
+        answer: "override",
+        stem: "override",
+        alternatives: ["overriding", "overridden"],
+        hint: "o"
+      },
+      {
+        id: 41,
+        root: "overwhelm",
+        word: "overwhelmed",
+        sentence: "Sarah was completely <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>o_________</span> by the warm farewell cards she received from her classmates.",
+        answer: "overwhelmed",
+        stem: "overwhelm",
+        alternatives: ["overwhelm", "overwhelming", "overwhelmingly"],
+        hint: "o"
+      },
+      {
+        id: 42,
+        root: "phenomenon",
+        word: "phenomenon",
+        sentence: "The migration of hundreds of thousands of birds is a beautiful natural <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>p_________</span>.",
+        answer: "phenomenon",
+        stem: "phenomenon",
+        alternatives: ["phenomena", "phenomenal", "phenomenally"],
+        hint: "p"
+      },
+      {
+        id: 43,
+        root: "pitfall",
+        word: "pitfalls",
+        sentence: "Our teacher gave us helpful tips so we could avoid common <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>p_________</span> in the exam format.",
+        answer: "pitfalls",
+        stem: "pitfall",
+        alternatives: ["pitfall"],
+        hint: "p"
+      },
+      {
+        id: 44,
+        root: "precious",
+        word: "precious",
+        sentence: "With examinations approaching, students shouldn't waste their <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>p_________</span> revision hours playing video games.",
+        answer: "precious",
+        stem: "precious",
+        alternatives: ["preciously"],
+        hint: "p"
+      },
+      {
+        id: 45,
+        root: "recommend",
+        word: "recommend",
+        sentence: "Teachers strongly <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>r_________</span> completing several mock examinations to build up confidence.",
+        answer: "recommend",
+        stem: "recommend",
+        alternatives: ["recommendation", "recommendations", "recommended"],
+        hint: "r"
+      },
+      {
+        id: 46,
+        root: "relieve",
+        word: "relieve",
+        sentence: "Taking deep breaths and stretching frequently can help <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>r_________</span> back tension.",
+        answer: "relieve",
+        stem: "relieve",
+        alternatives: ["relief", "relieved", "relieving"],
+        hint: "r"
+      },
+      {
+        id: 47,
+        root: "resort",
+        word: "resorted",
+        sentence: "Because the computer software wasn't working, the teacher <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>r_________</span> to hand-drawing the geometric shapes.",
+        answer: "resorted",
+        stem: "resort",
+        alternatives: ["resort", "resorting"],
+        hint: "r"
+      },
+      {
+        id: 48,
+        root: "responsible",
+        word: "responsibly",
+        sentence: "The principal was happy to see students behaving <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>r_________</span> during the overseas educational tour.",
+        answer: "responsibly",
+        stem: "responsible",
+        alternatives: ["responsible", "responsibility", "responsibilities"],
+        hint: "r"
+      },
+      {
+        id: 49,
+        root: "remote",
+        word: "remote",
+        sentence: "Some of Hong Kong's most breathtaking beaches are situated in <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>r_________</span> corners of Sai Kung.",
+        answer: "remote",
+        stem: "remote",
+        alternatives: ["remotely", "remoteness"],
+        hint: "r"
+      },
+      {
+        id: 50,
+        root: "rituals",
+        word: "rituals",
+        sentence: "Reviewing highlighters and organizing notes are vital preparation <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>r_________</span> before writing exam answers.",
+        answer: "rituals",
+        stem: "rituals",
+        alternatives: ["ritual", "ritualistic"],
+        hint: "r"
+      },
+      {
+        id: 51,
+        root: "rival",
+        word: "rival",
+        sentence: "Even though they are top track athletes, the two runners maintain a friendly <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>r_________</span>.",
+        answer: "rival",
+        stem: "rival",
+        alternatives: ["rivalry", "rivals"],
+        hint: "r"
+      },
+      {
+        id: 52,
+        root: "significant",
+        word: "significant",
+        sentence: "There has been a <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>s_________</span> increase in the number of students taking elective science courses this year.",
+        answer: "significant",
+        stem: "significant",
+        alternatives: ["signify", "significance", "significantly"],
+        hint: "s"
+      },
+      {
+        id: 53,
+        root: "speciality",
+        word: "speciality",
+        sentence: "This local bakery's absolute <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>s_________</span> is freshly baked, warm egg tarts.",
+        answer: "speciality",
+        stem: "speciality",
+        alternatives: ["special", "specially", "specialize", "specialty"],
+        hint: "s"
+      },
+      {
+        id: 54,
+        root: "spiral out of control",
+        word: "spiraled",
+        sentence: "Without structural classroom management, a simple student debate could easily have <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>s_________</span> out of control.",
+        answer: "spiraled",
+        stem: "spiral",
+        alternatives: ["spiral", "spirals", "spiral out of control", "spiraled out of control", "spiraling out of control"],
+        hint: "s"
+      },
+      {
+        id: 55,
+        root: "strategy",
+        word: "strategically",
+        sentence: "The game leader decided to place players <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>s_________</span> near the flag to intercept opponents.",
+        answer: "strategically",
+        stem: "strategy",
+        alternatives: ["strategy", "strategic", "strategies"],
+        hint: "s"
+      },
+      {
+        id: 56,
+        root: "succeed",
+        word: "succeed",
+        sentence: "You must remain dedicated and work incredibly hard if you wish to <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>s_________</span> in the spelling bee.",
+        answer: "succeed",
+        stem: "succeed",
+        alternatives: ["success", "successful", "successfully", "succeeds"],
+        hint: "s"
+      },
+      {
+        id: 57,
+        root: "vibrant",
+        word: "vibrant",
+        sentence: "Mong Kok is famous for its lively, <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>v_________</span> street markets full of neon sights and activities.",
+        answer: "vibrant",
+        stem: "vibrant",
+        alternatives: ["vibrancy", "vibrantly"],
+        hint: "v"
+      },
+      {
+        id: 58,
+        root: "vital",
+        word: "vitally",
+        sentence: "During a final exam, it is <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>v_________</span> important that you read all instructions carefully.",
+        answer: "vitally",
+        stem: "vital",
+        alternatives: ["vital", "vitality"],
+        hint: "v"
+      },
+      {
+        id: 59,
+        root: "widespread",
+        word: "widespread",
+        sentence: "There is now <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>w_________</span> support among students for the creation of an school environmental council.",
+        answer: "widespread",
+        stem: "widespread",
+        alternatives: [],
+        hint: "w"
+      },
+      {
+        id: 60,
+        root: "wildlife",
+        word: "wildlife",
+        sentence: "Building massive concrete buildings across wild green valleys can heavily endanger local <span class='font-bold text-purple-600 border-b-2 border-dashed border-purple-400 px-1'>w_________</span>.",
+        answer: "wildlife",
+        stem: "wildlife",
+        alternatives: [],
+        hint: "w"
+      }
+    ];
+
+    // --- STATE VARIABLES ---
+    let currentGameList = [];
+    let currentRoundIndex = 0;
+    let score = 0;
+    let attemptCount = 1; // max 2 attempts
+
+    // Stats trackers for summary
+    let perfectAttempts = 0;
+    let secondaryAttempts = 0;
+
+    // --- DOM SELECTORS ---
+    const lobbyScreen = document.getElementById('lobby-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const resultScreen = document.getElementById('result-screen');
+    
+    const startGameBtn = document.getElementById('start-game-btn');
+    const retryGameBtn = document.getElementById('retry-game-btn');
+    const shareLinkBtn = document.getElementById('share-link-btn');
+    const resetSessionBtn = document.getElementById('reset-session-btn');
+    const submitAnswerBtn = document.getElementById('submit-answer-btn');
+    const nextRoundBtn = document.getElementById('next-round-btn');
+
+    const currentRoundNum = document.getElementById('current-round-num');
+    const gameScoreDisplay = document.getElementById('game-score');
+    const progressDotsContainer = document.getElementById('progress-dots-container');
+    const sentenceContainer = document.getElementById('sentence-container');
+    const prefixHint = document.getElementById('prefix-hint');
+    const studentAnswerInput = document.getElementById('student-answer-input');
+
+    const feedbackAlert = document.getElementById('feedback-alert');
+    const feedbackIconBg = document.getElementById('feedback-icon-bg');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackDesc = document.getElementById('feedback-desc');
+
+    const finalScoreVal = document.getElementById('final-score-val');
+    const scoreEvaluation = document.getElementById('score-evaluation');
+    const statsPerfect = document.getElementById('stats-perfect');
+    const statsSecondTry = document.getElementById('stats-second-try');
+
+    // --- SOUND EFFECTS (USING WEB AUDIO API) ---
+    const playSound = (type) => {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'correct') {
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); // G5
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.4);
+        } else if (type === 'almost') {
+          osc.frequency.setValueAtTime(440, ctx.currentTime); // A4
+          osc.frequency.setValueAtTime(554.37, ctx.currentTime + 0.15); // C#5
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(180, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.3);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        }
+      } catch (e) {
+        // Fallback silently if Web Audio fails or is blocked
+      }
+    };
+
+    // --- GAME FUNCTIONS ---
+
+    // Initialize/Reset Game Session
+    function initGame() {
+      // Pick 10 random questions from the list of 60
+      const shuffled = [...vocabData].sort(() => 0.5 - Math.random());
+      currentGameList = shuffled.slice(0, 10);
+      
+      currentRoundIndex = 0;
+      score = 0;
+      attemptCount = 1;
+      perfectAttempts = 0;
+      secondaryAttempts = 0;
+
+      // Update basic visual stats
+      gameScoreDisplay.textContent = score;
+      setupProgressDots();
+      showRound(0);
+
+      // Transition screen
+      lobbyScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+    }
+
+    // Progress Tracker Dots Setup
+    function setupProgressDots() {
+      progressDotsContainer.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const dot = document.createElement('div');
+        dot.className = `w-2.5 h-2.5 rounded-full bg-slate-200 transition-colors duration-200`;
+        dot.id = `dot-${i}`;
+        progressDotsContainer.appendChild(dot);
+      }
+    }
+
+    function updateDotState(index, state) {
+      const dot = document.getElementById(`dot-${index}`);
+      if (!dot) return;
+      if (state === 'correct') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-100';
+      } else if (state === 'almost') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm shadow-amber-100';
+      } else if (state === 'wrong') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm shadow-rose-100';
+      }
+    }
+
+    // Display a Specific Round
+    function showRound(index) {
+      if (index >= 10) {
+        showResults();
+        return;
+      }
+
+      currentRoundIndex = index;
+      attemptCount = 1;
+      
+      // Load target item
+      const item = currentGameList[index];
+
+      // Reset controls
+      studentAnswerInput.value = '';
+      studentAnswerInput.disabled = false;
+      studentAnswerInput.classList.remove('border-emerald-500', 'border-rose-500', 'border-amber-400', 'bg-emerald-50', 'bg-rose-50', 'bg-amber-50');
+      studentAnswerInput.classList.add('border-slate-200');
+      
+      // Set prefixes
+      prefixHint.textContent = item.hint.toLowerCase();
+      
+      // Render Sentence
+      sentenceContainer.innerHTML = item.sentence;
+      
+      // Update round counters
+      currentRoundNum.textContent = index + 1;
+
+      // Clean alert state
+      feedbackAlert.className = "hidden rounded-xl p-4 flex items-start gap-3 transition-all";
+      
+      // Manage buttons
+      submitAnswerBtn.classList.remove('hidden');
+      nextRoundBtn.classList.add('hidden');
+
+      // Set focus to input element
+      setTimeout(() => {
+        studentAnswerInput.focus();
+      }, 100);
+    }
+
+    // Answer evaluation logic
+    function handleAnswerSubmit() {
+      const inputVal = studentAnswerInput.value.trim().toLowerCase();
+      const item = currentGameList[currentRoundIndex];
+      const targetPrefix = item.hint.toLowerCase();
+
+      // Check if user has keyed anything
+      if (!inputVal) {
+        showToast("Please type an answer first!", "info");
+        return;
+      }
+
+      // Automatically handle prefix:
+      // If the user didn't write the prefix (e.g. they typed "ccompany" for "accompany"), or if they typed the whole word.
+      let fullParsedAttempt = inputVal;
+      if (!inputVal.startsWith(targetPrefix)) {
+        // Prepend target hint if student missed it
+        fullParsedAttempt = targetPrefix + inputVal;
+      }
+
+      // Clean parsed attempt for matching
+      const cleanedAttempt = fullParsedAttempt.replace(/\s+/g, ' ');
+
+      // Target criteria
+      const exactTarget = item.answer.toLowerCase();
+      const wordStem = item.stem.toLowerCase();
+      const alternativeForms = item.alternatives.map(v => v.toLowerCase());
+
+      // SCENARIO A: Fully correct form (matches target context)
+      if (cleanedAttempt === exactTarget) {
+        handleCorrect(exactTarget);
+      }
+      // SCENARIO C: Right Word base, but wrong morphological variation
+      else if (cleanedAttempt === wordStem || alternativeForms.includes(cleanedAttempt)) {
+        handleAlmostCorrect(cleanedAttempt);
+      }
+      // SCENARIO B: Completely incorrect word stem/meaning
+      else {
+        handleIncorrect(exactTarget);
+      }
+    }
+
+    // Handle correct outcomes
+    function handleCorrect(actualAnswer) {
+      playSound('correct');
+      studentAnswerInput.disabled = true;
+      studentAnswerInput.className = "w-full pl-10 pr-4 py-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold uppercase tracking-wide transition-all";
+      studentAnswerInput.value = actualAnswer;
+
+      // Score Allocation
+      let roundScore = attemptCount === 1 ? 10 : 5;
+      score += roundScore;
+      gameScoreDisplay.textContent = score;
+
+      if (attemptCount === 1) {
+        perfectAttempts++;
+        updateDotState(currentRoundIndex, 'correct');
+        renderFeedback('correct', 'Excellent Work! (+10)', `You correctly identified and spelled "${actualAnswer}"!`);
+      } else {
+        secondaryAttempts++;
+        updateDotState(currentRoundIndex, 'almost');
+        renderFeedback('correct-secondary', 'Correct! (+5)', `You adapted the form and successfully answered "${actualAnswer}"!`);
+      }
+
+      submitAnswerBtn.classList.add('hidden');
+      nextRoundBtn.classList.remove('hidden');
+      nextRoundBtn.focus();
+    }
+
+    // Handle almost correct form variations
+    function handleAlmostCorrect(attemptedWord) {
+      const item = currentGameList[currentRoundIndex];
+
+      // If it's attempt 1, give them the bonus 2nd chance
+      if (attemptCount === 1) {
+        playSound('almost');
+        attemptCount = 2; // Advance attempt state
+        
+        studentAnswerInput.className = "w-full pl-10 pr-4 py-4 rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-800 font-bold uppercase tracking-wide transition-all";
+        renderFeedback('almost', 'Right Word, Wrong Form! (Try Again)', `You recognized "${attemptedWord}", but this sentence needs a different grammatical form (e.g. past participle, plural, noun, etc.). Adjust your ending and try again for 5 points!`);
+      } else {
+        // Already used their 2nd chance
+        handleIncorrect(item.answer);
+      }
+    }
+
+    // Handle incorrect outcomes
+    function handleIncorrect(actualAnswer) {
+      playSound('wrong');
+      studentAnswerInput.disabled = true;
+      studentAnswerInput.className = "w-full pl-10 pr-4 py-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold uppercase tracking-wide transition-all";
+
+      updateDotState(currentRoundIndex, 'wrong');
+      renderFeedback('incorrect', 'Incorrect Answer (+0)', `The correct answer was: "${actualAnswer.toUpperCase()}" (Stem: "${currentGameList[currentRoundIndex].root}").`);
+
+      submitAnswerBtn.classList.add('hidden');
+      nextRoundBtn.classList.remove('hidden');
+      nextRoundBtn.focus();
+    }
+
+    // Utility feedback builder
+    function renderFeedback(status, title, description) {
+      feedbackAlert.classList.remove('hidden');
+      feedbackAlert.className = "rounded-xl p-4 flex items-start gap-3 transition-all fade-enter";
+
+      if (status === 'correct') {
+        feedbackAlert.classList.add('bg-emerald-100/80', 'text-emerald-900', 'border', 'border-emerald-200');
+        feedbackIconBg.className = "p-2 rounded-lg text-white bg-emerald-500 shrink-0";
+        feedbackIconBg.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
+      } else if (status === 'correct-secondary') {
+        feedbackAlert.classList.add('bg-indigo-100/80', 'text-indigo-900', 'border', 'border-indigo-200');
+        feedbackIconBg.className = "p-2 rounded-lg text-white bg-indigo-500 shrink-0";
+        feedbackIconBg.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i>';
+      } else if (status === 'almost') {
+        feedbackAlert.classList.add('bg-amber-100/90', 'text-amber-900', 'border', 'border-amber-200');
+        feedbackIconBg.className = "p-2 rounded-lg text-white bg-amber-500 shrink-0 animate-pulse";
+        feedbackIconBg.innerHTML = '<i data-lucide="help-circle" class="w-5 h-5"></i>';
+      } else {
+        feedbackAlert.classList.add('bg-rose-100/80', 'text-rose-900', 'border', 'border-rose-200');
+        feedbackIconBg.className = "p-2 rounded-lg text-white bg-rose-500 shrink-0";
+        feedbackIconBg.innerHTML = '<i data-lucide="x" class="w-5 h-5"></i>';
+      }
+
+      feedbackTitle.textContent = title;
+      feedbackDesc.textContent = description;
+
+      // Re-initialize dynamic Lucide icons inside alert box
+      lucide.createIcons();
+    }
+
+    // Game Completion Screening
+    function showResults() {
+      gameScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      finalScoreVal.textContent = score;
+      statsPerfect.textContent = perfectAttempts;
+      statsSecondTry.textContent = secondaryAttempts;
+
+      // Performance appraisals
+      let reviewEvaluation = "";
+      if (score >= 90) {
+        reviewEvaluation = "Sensational! Elite vocabulary control. You are fully prepared to secure an A grade in the exam paper!";
+      } else if (score >= 70) {
+        reviewEvaluation = "Great job! A few form adaptations slipped by, but your spelling and word understanding is very strong.";
+      } else if (score >= 50) {
+        reviewEvaluation = "Good attempt! Make sure to study verb-participle endings and plural endings. Try another practice round!";
+      } else {
+        reviewEvaluation = "Revision recommended! Study the word families in the Term 2 vocabulary booklet and try again.";
+      }
+      scoreEvaluation.textContent = reviewEvaluation;
+    }
+
+    // Clipboard sharer for students
+    function shareRevisionLink() {
+      // Create a student friendly text
+      const shareText = `I scored ${score}/100 on the Form 3 Term 2 Vocab Revision Challenge! Test your vocabulary knowledge before the finals: ${window.location.href}`;
+      
+      const el = document.createElement('textarea');
+      el.value = shareText;
+      document.body.appendChild(el);
+      el.select();
+      
+      try {
+        document.execCommand('copy');
+        showToast("Share text and link copied! Send it to your friends.", "check");
+      } catch (err) {
+        showToast("Sharing failed. You can copy the browser URL directly!", "info");
+      }
+      document.body.removeChild(el);
+    }
+
+    // Custom Toast Alert
+    function showToast(message, iconName) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      
+      toastMsg.textContent = message;
+      toast.className = "fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transform translate-y-0 opacity-100 transition-all duration-300";
+      
+      setTimeout(() => {
+        toast.className = "fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none";
+      }, 3500);
+    }
+
+    // --- EVEN LISTENERS ---
+    
+    startGameBtn.addEventListener('click', initGame);
+    retryGameBtn.addEventListener('click', initGame);
+    shareLinkBtn.addEventListener('click', shareRevisionLink);
+
+    submitAnswerBtn.addEventListener('click', handleAnswerSubmit);
+    nextRoundBtn.addEventListener('click', () => {
+      showRound(currentRoundIndex + 1);
+    });
+
+    // Enter Key handlers on inputs
+    studentAnswerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (!submitAnswerBtn.classList.contains('hidden')) {
+          handleAnswerSubmit();
+        } else if (!nextRoundBtn.classList.contains('hidden')) {
+          showRound(currentRoundIndex + 1);
+        }
+      }
+    });
+
+    // Reset Session button handler
+    resetSessionBtn.addEventListener('click', () => {
+      if (confirm("Reset current game progress back to the home lobby?")) {
+        gameScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+        lobbyScreen.classList.remove('hidden');
+      }
+    });
+
+    // Initialize Lucide Icons initially
+    window.onload = function() {
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
